@@ -1,0 +1,62 @@
+Framer Motion application called Aluminium Window Calculator with a green and gray dark theme. The app should visually and interactively calculate adjusted aluminium window sizes with support for 2-door, 3-door, and 4-door windows.
+
+🎯 Core Requirements
+1. Inputs & Options
+Height (H) → numeric input (only editable for 2-door, fixed logic for 3 and 4 doors).
+Width (W) →
+For 2-door → palseholder .
+For 3-door → palseholder 172.3.
+For 4-door → palseholder  172.3.
+Aluminium Type toggle: J or C.
+Lock Type toggle: Push or Leach.
+Door Count selector: 2, 3, or 4.
+2. Calculation Rules
+2-Door Window
+Height:
+J → subtract 6.3
+C → subtract 4.4
+Width:
+J → subtract 17.5
+C → subtract 15.5
+Divide result by 2 and save the resolute save the value and show the value to the user
+Then add Lock value: save the final value and show the value to the user
+Push → +5.5
+Leach → +8.8
+3-Door Window
+Start with W = 172.3.
+Subtract: J → 21.8, C → 20.0.
+Divide result by 2.
+Then produce two panels:
+Panel 1 = base + 7
+Panel 2 = base + 14
+Divide result by 2 only for Panel 2 
+save the resoltes and show the value to the user
+Then add Lock value (Push/Leach) to each. Only apply in (Divide result by 2 only for Panel 2 ) resolute panel
+and then save the resolet and show the value to the user
+4-Door Window Start with W = 172.3.
+Subtract: J → 31.3, C → 29.3.
+Divide result by 4.save the value and show the value to the user
+Add Lock value (Push/Leach) to each panel. and show the value to the user
+All 4 widths are the same.
+3. Visual Effects
+Animated diagrams of the windows/doors:
+2-door → show 2 rectangles side by side.
+3-door → show 3 panels, with Panel 1 slightly smaller (Base+7) and Panel 2 larger (Base+14).
+4-door → show 4 equal panels.
+Each panel should animate (grow/shrink) based on the computed width.
+Height should also animate to show deductions.
+4. Summary Panel
+Appears in top right corner after Submit.
+Shows:
+Door count
+Input H and W (or fixed values)
+Selected Type & Lock
+Exact deductions and additions
+Final computed Height and Widths (multiple values if 3-door or 4-door).
+Include Copy to Clipboard and Download CSV buttons.
+
+5. Design & Theme
+Dark theme: green + gray as primary colors.
+Panels use green shading, background gray.
+Buttons styled with rounded corners and hover animations.
+Smooth animations with Framer Motion.
