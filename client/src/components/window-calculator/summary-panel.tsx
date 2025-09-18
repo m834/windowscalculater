@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { WindowCalculationInputs, WindowCalculationResults } from "@/lib/window-calculations";
+import { formatValue } from "@/lib/unit-conversion";
 
 interface SummaryPanelProps {
   inputs: WindowCalculationInputs | null;
@@ -26,14 +27,15 @@ Aluminium Window Calculator Results
 
 Input Specifications:
 - Door Count: ${inputs.doorCount}
-- Height (H): ${inputs.height}mm
-- Width (W): ${results.originalWidth}mm
+- Height (H): ${formatValue(inputs.height, results.unit)}
+- Width (W): ${formatValue(results.originalWidth, results.unit)}
 - Aluminium Type: ${inputs.aluminiumType}
 - Lock Type: ${inputs.lockType}
+- Unit: ${results.unit}
 
 Final Results:
-- Adjusted Height: ${results.adjustedHeight.toFixed(1)}mm
-${results.panels.map((panel, index) => `- Panel ${index + 1} Width: ${panel.width.toFixed(1)}mm`).join('\n')}
+- Adjusted Height: ${formatValue(results.adjustedHeight, results.unit)}
+${results.panels.map((panel, index) => `- Panel ${index + 1} Width: ${formatValue(panel.width, results.unit)}`).join('\n')}
 
 Generated: ${new Date().toLocaleString()}
     `.trim();
@@ -42,13 +44,14 @@ Generated: ${new Date().toLocaleString()}
   const formatResultsCSV = () => {
     let csv = 'Property,Value\n';
     csv += `Door Count,${inputs.doorCount}\n`;
-    csv += `Input Height,${inputs.height}mm\n`;
-    csv += `Input Width,${results.originalWidth}mm\n`;
+    csv += `Input Height,${formatValue(inputs.height, results.unit)}\n`;
+    csv += `Input Width,${formatValue(results.originalWidth, results.unit)}\n`;
     csv += `Aluminium Type,${inputs.aluminiumType}\n`;
     csv += `Lock Type,${inputs.lockType}\n`;
-    csv += `Final Height,${results.adjustedHeight.toFixed(1)}mm\n`;
+    csv += `Unit,${results.unit}\n`;
+    csv += `Final Height,${formatValue(results.adjustedHeight, results.unit)}\n`;
     results.panels.forEach((panel, index) => {
-      csv += `Panel ${index + 1} Width,${panel.width.toFixed(1)}mm\n`;
+      csv += `Panel ${index + 1} Width,${formatValue(panel.width, results.unit)}\n`;
     });
     csv += `Generated,${new Date().toISOString()}\n`;
     return csv;
@@ -130,11 +133,15 @@ Generated: ${new Date().toLocaleString()}
               </div>
               <div className="text-sm">
                 <span className="text-muted-foreground">Height (H):</span>
-                <span className="ml-2 font-medium" data-testid="text-summary-height">{inputs.height}mm</span>
+                <span className="ml-2 font-medium" data-testid="text-summary-height">{formatValue(inputs.height, results.unit)}</span>
               </div>
               <div className="text-sm">
                 <span className="text-muted-foreground">Width (W):</span>
-                <span className="ml-2 font-medium" data-testid="text-summary-width">{results.originalWidth}mm</span>
+                <span className="ml-2 font-medium" data-testid="text-summary-width">{formatValue(results.originalWidth, results.unit)}</span>
+              </div>
+              <div className="text-sm">
+                <span className="text-muted-foreground">Unit:</span>
+                <span className="ml-2 font-medium" data-testid="text-summary-unit">{results.unit}</span>
               </div>
               <div className="text-sm">
                 <span className="text-muted-foreground">Aluminium:</span>
@@ -151,11 +158,11 @@ Generated: ${new Date().toLocaleString()}
               <h4 className="font-medium text-card-foreground mb-3">Final Results</h4>
               <div className="p-3 bg-primary/10 rounded border-l-4 border-primary" data-testid="final-results">
                 <div className="font-medium text-primary mb-2">
-                  Final Height: {results.adjustedHeight.toFixed(1)}mm
+                  Final Height: {formatValue(results.adjustedHeight, results.unit)}
                 </div>
                 {results.panels.map((panel, index) => (
                   <div key={index} className="text-sm" data-testid={`text-final-panel-${index + 1}`}>
-                    Panel {index + 1}: {panel.width.toFixed(1)}mm width
+                    Panel {index + 1}: {formatValue(panel.width, results.unit)} width
                   </div>
                 ))}
               </div>

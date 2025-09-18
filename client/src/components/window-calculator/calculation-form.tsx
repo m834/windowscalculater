@@ -5,8 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { calculateWindow, WindowCalculationInputs, WindowCalculationResults } from "@/lib/window-calculations";
+import { getAllUnits, getUnitLabel, convertUnit, type MeasurementUnit } from "@/lib/unit-conversion";
 
 interface CalculationFormProps {
   onCalculationComplete: (
@@ -26,21 +28,48 @@ export default function CalculationForm({
   const [width, setWidth] = useState<string>("");
   const [aluminiumType, setAluminiumType] = useState<"J" | "C">("J");
   const [lockType, setLockType] = useState<"Push" | "Leach">("Push");
+  const [unit, setUnit] = useState<MeasurementUnit>("mm");
   const { toast } = useToast();
 
   const handleDoorCountChange = (count: 2 | 3 | 4) => {
     setDoorCount(count);
     if (count === 3 || count === 4) {
-      setWidth("172.3");
+      // Convert standard width (172.3mm) to current unit
+      const standardWidthInUnit = convertUnit(172.3, "mm", unit);
+      setWidth(standardWidthInUnit.toString());
     } else {
       setWidth("");
     }
   };
 
+  const handleUnitChange = (newUnit: MeasurementUnit) => {
+    // Convert existing values to new unit
+    if (height) {
+      const heightInNewUnit = convertUnit(parseFloat(height), unit, newUnit);
+      setHeight(heightInNewUnit.toString());
+    }
+    if (width && doorCount === 2) {
+      const widthInNewUnit = convertUnit(parseFloat(width), unit, newUnit);
+      setWidth(widthInNewUnit.toString());
+    } else if (doorCount === 3 || doorCount === 4) {
+      // Update fixed width for 3-door and 4-door in new unit
+      const standardWidthInNewUnit = convertUnit(172.3, "mm", newUnit);
+      setWidth(standardWidthInNewUnit.toString());
+    }
+    setUnit(newUnit);
+  };
+
   const handleCalculate = () => {
     try {
       const heightNum = parseFloat(height);
-      const widthNum = doorCount === 2 ? parseFloat(width) : 172.3;
+      let widthNum = null;
+      
+      if (doorCount === 2) {
+        widthNum = parseFloat(width);
+      } else {
+        // For 3-door and 4-door, use the converted standard width
+        widthNum = parseFloat(width);
+      }
 
       if (!heightNum || heightNum <= 0) {
         toast({
@@ -66,6 +95,7 @@ export default function CalculationForm({
         width: doorCount === 2 ? widthNum : null,
         aluminiumType,
         lockType,
+        unit,
       };
 
       const { results, steps } = calculateWindow(inputs);
@@ -111,6 +141,28 @@ export default function CalculationForm({
                 </Button>
               ))}
             </div>
+          </div>
+
+          {/* Measurement Unit Selector */}
+          <div>
+            <Label className="text-sm font-medium text-card-foreground mb-3 block">
+              Measurement Unit
+            </Label>
+            <Select value={unit} onValueChange={handleUnitChange}>
+              <SelectTrigger data-testid="select-unit" className="bg-input border-border text-foreground">
+                <SelectValue placeholder="Select measurement unit" />
+              </SelectTrigger>
+              <SelectContent>
+                {getAllUnits().map((unitOption) => (
+                  <SelectItem key={unitOption} value={unitOption}>
+                    {getUnitLabel(unitOption)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground mt-1">
+              All calculations will be converted to this unit
+            </p>
           </div>
 
           {/* Height Input */}

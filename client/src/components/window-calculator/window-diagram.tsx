@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { WindowCalculationResults } from "@/lib/window-calculations";
+import { formatValue } from "@/lib/unit-conversion";
 import { AppWindow } from "lucide-react";
 
 interface WindowDiagramProps {
@@ -59,7 +60,7 @@ export default function WindowDiagram({ results }: WindowDiagramProps) {
                   >
                     <div className="text-center">
                       <div className="text-xs font-bold text-primary mb-1">Panel {index + 1}</div>
-                      <div className="text-xs text-muted-foreground">{panel.width.toFixed(1)}mm</div>
+                      <div className="text-xs text-muted-foreground">{formatValue(panel.width, results.unit)}</div>
                     </div>
                   </motion.div>
                 );
@@ -80,11 +81,11 @@ export default function WindowDiagram({ results }: WindowDiagramProps) {
         <h4 className="font-medium text-card-foreground mb-2">Final Dimensions</h4>
         <div className="text-sm space-y-1">
           <div className="text-primary font-medium" data-testid="text-final-height">
-            Height: {results.adjustedHeight.toFixed(1)}mm
+            Height: {formatValue(results.adjustedHeight, results.unit)}
           </div>
           {results.panels.map((panel, index) => (
             <div key={index} data-testid={`text-panel-width-${index + 1}`}>
-              Panel {index + 1} Width: {panel.width.toFixed(1)}mm
+              Panel {index + 1} Width: {formatValue(panel.width, results.unit)}
             </div>
           ))}
         </div>
